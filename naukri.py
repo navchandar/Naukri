@@ -401,28 +401,22 @@ def UpdateResume():
 
         packet.seek(0)
         new_pdf = PdfReader(packet)
-        with open(originalResumePath, "rb") as f:
-            existing_pdf = PdfReader(f)
-            pagecount = len(existing_pdf.pages)
-            print("Found %s pages in PDF" % pagecount)
 
-            output = PdfWriter()
-            # Merging new pdf with last page of existing pdf
-            for pageNum in range(pagecount - 1):
-                output.add_page(existing_pdf.pages[pageNum])
-            page = existing_pdf.pages[pagecount - 1]
-            page.merge_page(new_pdf.pages[0])
-            output.add_page(page)
+        output = PdfWriter(clone_from=originalResumePath)
+        pagecount = len(output.pages)
+        print("Found %s pages in PDF" % pagecount)
 
-            # Save the new resume file
-            with open(modifiedResumePath, "wb") as outputStream:
-                output.write(outputStream)
-            print("Saved modified PDF: %s" % modifiedResumePath)
-            return os.path.abspath(modifiedResumePath)
+        # Merge new pdf with the last page (already attached to the writer)
+        output.pages[-1].merge_page(new_pdf.pages[0])
+
+        # Save the new resume file
+        with open(modifiedResumePath, "wb") as outputStream:
+            output.write(outputStream)
+        print("Saved modified PDF: %s" % modifiedResumePath)
+        return os.path.abspath(modifiedResumePath)
     except Exception as e:
         catch(e)
     return os.path.abspath(originalResumePath)
-
 
 
 def UploadResume(driver, resumePath):
